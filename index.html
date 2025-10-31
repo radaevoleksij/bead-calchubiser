@@ -1,2 +1,243 @@
 <!DOCTYPE html>
-<!-- (скорочено) HTML код калькулятора вставити тут із попереднього повідомлення -->
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Калькулятор для розрахунку довжини джгутів</title>
+  <meta name="description" content="Онлайн‑калькулятор з фіксованими формулами для розрахунку довжини джгутів: E=B/5, F=E*A, G=ceil(F/C), H=(F−C)/2, I=H*D, J=D*F, K=J/90, L=J/200. Лише українська. Темна тема. PWA."/>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0b0d10" />
+  <style>
+    :root{
+      --bg:#0b0d10; --panel:#12161b; --muted:#97a2b0; --text:#e6edf3; --accent:#3ea6ff; --ok:#00d68f; --warn:#ffb64d; --danger:#ff6b6b;
+      --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.45);
+      --grid: minmax(220px, .9fr) minmax(280px, 1.1fr);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:radial-gradient(1200px 600px at 15% -10%,#18202a55,transparent),
+                     radial-gradient(1000px 500px at 120% 10%,#1b233055,transparent),var(--bg);
+      color:var(--text);font:16px/1.55 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif}
+    .wrap{max-width:1100px;margin:28px auto;padding:0 16px}
+    .hero{background:linear-gradient(180deg,#151a20,#101419);border:1px solid #1f2731;box-shadow:var(--shadow);border-radius:var(--radius);padding:22px}
+    .hero h1{margin:0 0 6px;font-size:22px;letter-spacing:.2px}
+    .hero p{margin:6px 0 0;color:var(--muted)}
+    .grid{display:grid;gap:16px;margin-top:16px}
+    @media(min-width:980px){.grid{grid-template-columns:var(--grid)}}
+    .card{background:var(--panel);border:1px solid #1e2630;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+    .title{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;border:1px solid #253244;background:#0f141a;color:#b8c2cf;font-size:13px}
+    .ua{font-weight:700;color:#7ddc7a}
+    .tg{color:#24a1de;text-decoration:none}
+    .row{display:grid;grid-template-columns:210px 1fr 90px;gap:10px;align-items:center;margin:8px 0}
+    .row small{color:#8aa1b8}
+    label{color:#b7c4d6}
+    input[type=number], input[type=text]{background:#0f1216;border:1px solid #2a3440;color:var(--text);padding:10px 12px;border-radius:12px;width:100%;outline:none}
+    input[type=number]::placeholder{color:#5f6d7c}
+    input[readonly]{opacity:.9}
+    .hint{font-size:12.5px;color:#8694a6;margin-top:6px}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    button{cursor:pointer;background:#111923;border:1px solid #2a3440;color:#e6edf3;border-radius:12px;padding:10px 14px;font-weight:600}
+    button:hover{border-color:#3a4b61}
+    .ghost{background:transparent}
+    table{width:100%;border-collapse:collapse;margin-top:8px}
+    th,td{border:1px solid #28323e;padding:8px 10px}
+    th{background:#0e141a;color:#9fb2c7;text-align:left}
+    td{background:#0b1016}
+    td input{width:100%;background:transparent;border:none;color:var(--text);outline:none}
+    .units{color:#8ca1b8}
+    .footer{margin:24px 0 8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;color:#9db0c6}
+    .small{font-size:12.5px;color:#8ca1b8}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .divider{height:1px;background:linear-gradient(90deg,transparent,#27313d,transparent);margin:16px 0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="badge" title="Мова інтерфейсу — українська">🇺🇦 <span class="ua">Слава Україні!</span></div>
+      <h1>Калькулятор для розрахунку довжини джгутів</h1>
+      <p class="small">Джерело / зворотний зв'язок: <a class="tg" href="https://t.me/hochubiser" target="_blank" rel="noopener">t.me/hochubiser</a></p>
+    </section>
+
+    <div class="grid">
+      <!-- Ліва панель — введення A–D -->
+      <section class="card">
+        <h2 class="title">Вхідні дані (вводите лише A–D)</h2>
+        <div class="row"><label for="A"><strong>A</strong> — Необхідна довжина готового виробу</label><input id="A" type="number" step="0.01" placeholder="см"/><span class="units">см</span></div>
+        <div class="row"><label for="B"><strong>B</strong> — Кількість рядів у 5 см вашого виробу</label><input id="B" type="number" step="1" placeholder="рядів у 5 см"/><span class="units">рядів</span></div>
+        <div class="row"><label for="C"><strong>C</strong> — Бісерини в колі за вашою схемою</label><input id="C" type="number" step="1" placeholder="шт у колі"/><span class="units">шт</span></div>
+        <div class="row"><label for="D"><strong>D</strong> — Бісерин у 1 рапорті (по схемі)</label><input id="D" type="number" step="1" placeholder="шт у рапорті"/><span class="units">шт</span></div>
+        <div class="toolbar">
+          <button id="reset" class="ghost" title="Очистити поля A–D">Скинути</button>
+          <button id="save">Зберегти локально</button>
+          <button id="load">Відновити</button>
+          <button id="copy">Копіювати результати</button>
+        </div>
+        <p class="hint">Підказка: заповніть A, B, C, D — інші поля обчисляться автоматично. Округлення кількості рапортів (<strong>G</strong>) завжди у більшу сторону.</p>
+      </section>
+
+      <!-- Права панель — результати E–L -->
+      <section class="card">
+        <h2 class="title">Результати (тільки для читання)</h2>
+        <div class="row"><label><strong>E</strong> — Рядів у 1 см</label><input id="E" type="number" readonly/><span class="units">ряд/см</span></div>
+        <div class="row"><label><strong>F</strong> — Загальна кількість рядів</label><input id="F" type="number" readonly/><span class="units">рядів</span></div>
+        <div class="row"><label><strong>G</strong> — Кількість рапортів (ceil)</label><input id="G" type="number" readonly/><span class="units">рапортів</span></div>
+        <div class="row"><label><strong>H</strong> — Рядів з кожного боку (якщо є рапорт посередині)</label><input id="H" type="number" readonly/><span class="units">рядів</span></div>
+        <div class="row"><label><strong>I</strong> — Потрібно додати бісерин з кожного боку</label><input id="I" type="number" readonly/><span class="units">шт</span></div>
+        <div class="row"><label><strong>J</strong> — Загальна кількість бісерин для всього джгута</label><input id="J" type="number" readonly/><span class="units">шт</span></div>
+        <div class="row"><label><strong>K</strong> — Необхідна вага бісеру (Preciosa 10/0)</label><input id="K" type="number" readonly/><span class="units">г</span></div>
+        <div class="row"><label><strong>L</strong> — Необхідна вага бісеру (Delica 11/0)</label><input id="L" type="number" readonly/><span class="units">г</span></div>
+
+        <div class="divider"></div>
+
+        <p class="small">Знаходь класні схеми бісероплетіння тут → <a class="tg" href="https://t.me/hochubiser" target="_blank" rel="noopener">t.me/hochubiser</a>. Слава Україні!</p>
+      </section>
+    </div>
+
+    <!-- ШПАРГАЛКА -->
+    <section class="card" style="margin-top:16px">
+      <h2 class="title">Шпаргалка по кількості бісерин у 5 см (редагується, зберігається локально)</h2>
+      <table aria-label="Шпаргалка: кількість бісерин у 5 см">
+        <thead>
+          <tr><th>Тип бісеру</th><th>Півстовпчик</th><th>Стовпчик</th></tr>
+        </thead>
+        <tbody id="cheats-body">
+          <tr><td>Preciosa 10/0</td><td><input data-cheat="pre-psc" type="number" step="1" value="28"/></td><td><input data-cheat="pre-stv" type="number" step="1" value="26"/></td></tr>
+          <tr><td>Miyuki delica 11/0</td><td><input data-cheat="del-psc" type="number" step="1" value="40"/></td><td><input data-cheat="del-stv" type="number" step="1" value="35"/></td></tr>
+          <tr><td>Miyuki RR 11/0</td><td><input data-cheat="rr11-psc" type="number" step="1" value="35"/></td><td><input data-cheat="rr11-stv" type="number" step="1" value="33"/></td></tr>
+          <tr><td>Miyuki RR 15/0</td><td><input data-cheat="rr15-psc" type="number" step="1" value="48"/></td><td><input data-cheat="rr15-stv" type="number" step="1" value="45"/></td></tr>
+        </tbody>
+      </table>
+      <p class="hint">За замовчуванням таблиця заповнена, але ви можете внести свої значення. Вони збережуться у цьому браузері.</p>
+    </section>
+
+    <footer class="footer">
+      <span>© <span id="yy"></span> · Онлайн‑версія Excel‑калькулятора · GitHub Pages‑ready</span>
+      <span class="small">Тільки укр · Формули зафіксовано · PWA офлайн‑режим</span>
+    </footer>
+  </div>
+
+  <script>
+    // ===== УТИЛІТИ =====
+    const $ = (s)=>document.querySelector(s);
+    const fmt = (n,fr=6)=> (Number.isFinite(n) ? new Intl.NumberFormat('uk-UA', {maximumFractionDigits: fr}).format(n) : '');
+
+    // ===== ЕЛЕМЕНТИ ВВОДУ =====
+    const A=$('#A'), B=$('#B'), C=$('#C'), D=$('#D');
+    const E=$('#E'), F=$('#F'), G=$('#G'), H=$('#H'), I=$('#I'), J=$('#J'), K=$('#K'), L=$('#L');
+
+    // ===== ЛОКАЛЬНЕ ЗБЕРЕЖЕННЯ =====
+    const KEY = 'rope_calc_v1_state';
+    function saveState(){
+      const cheats = [...document.querySelectorAll('[data-cheat]')].reduce((acc,el)=> (acc[el.dataset.cheat]=el.value,acc),{});
+      const data = {A:A.value,B:B.value,C:C.value,D:D.value,cheats};
+      try{localStorage.setItem(KEY, JSON.stringify(data));}catch(e){}
+    }
+    function loadState(){
+      try{
+        const data = JSON.parse(localStorage.getItem(KEY)||'{}');
+        if(data){
+          if('A' in data) A.value=data.A||'';
+          if('B' in data) B.value=data.B||'';
+          if('C' in data) C.value=data.C||'';
+          if('D' in data) D.value=data.D||'';
+          if(data.cheats){
+            for(const el of document.querySelectorAll('[data-cheat]')){
+              if(data.cheats[el.dataset.cheat]!==undefined) el.value = data.cheats[el.dataset.cheat];
+            }
+          }
+        }
+      }catch(e){}
+      compute();
+    }
+
+    // ===== ОБЧИСЛЕННЯ (ФОРМУЛИ ФІКСОВАНО) =====
+    function compute(){
+      const a = parseFloat(A.value), b = parseFloat(B.value), c = parseFloat(C.value), d = parseFloat(D.value);
+
+      const e = (Number.isFinite(b) ? (b/5) : NaN);        // E = B/5
+      const f = (Number.isFinite(e) && Number.isFinite(a) ? (e*a) : NaN); // F = E*A
+      const g = (Number.isFinite(f) && Number.isFinite(c) && c!==0 ? Math.ceil(f/c) : NaN); // G = ceil(F/C)
+      const h = (Number.isFinite(f) && Number.isFinite(c) ? ((f - c)/2) : NaN); // H = (F - C)/2
+      const i = (Number.isFinite(h) && Number.isFinite(d) ? (h*d) : NaN);      // I = H*D
+      const j = (Number.isFinite(d) && Number.isFinite(f) ? (d*f) : NaN);      // J = D*F
+      const k = (Number.isFinite(j) ? (j/90) : NaN);       // K = J/90
+      const l = (Number.isFinite(j) ? (j/200) : NaN);      // L = J/200
+
+      E.value = fmt(e);
+      F.value = fmt(f);
+      G.value = fmt(g,0);
+      H.value = fmt(h);
+      I.value = fmt(i);
+      J.value = fmt(j);
+      K.value = fmt(k,3);
+      L.value = fmt(l,3);
+    }
+
+    // Події
+    [A,B,C,D].forEach(el=>el.addEventListener('input', ()=>{compute(); saveState();}));
+    document.querySelectorAll('[data-cheat]').forEach(el=> el.addEventListener('input', saveState));
+
+    $('#reset').addEventListener('click', ()=>{ A.value=B.value=C.value=D.value=''; compute(); saveState(); });
+    $('#save').addEventListener('click', ()=>{ saveState(); const t=$('#save'); t.textContent='Збережено'; setTimeout(()=>t.textContent='Зберегти локально',1000); });
+    $('#load').addEventListener('click', ()=>{ loadState(); const t=$('#load'); t.textContent='Відновлено'; setTimeout(()=>t.textContent='Відновити',1000); });
+    $('#copy').addEventListener('click', async ()=>{
+      const text = `Калькулятор джгутів (формули фіксовано)
+`+
+                   `A(см): ${A.value||'-'}
+B(рядів/5см): ${B.value||'-'}
+C(шт у колі): ${C.value||'-'}
+D(шт у рапорті): ${D.value||'-'}
+`+
+                   `E=B/5: ${E.value||'-'}
+F=E*A: ${F.value||'-'}
+G=ceil(F/C): ${G.value||'-'}
+H=(F-C)/2: ${H.value||'-'}
+I=H*D: ${I.value||'-'}
+J=D*F: ${J.value||'-'}
+K=J/90 (Preciosa): ${K.value||'-'} г
+L=J/200 (Delica): ${L.value||'-'} г
+`+
+                   `Слава Україні!`;
+      try{ await navigator.clipboard.writeText(text); const t=$('#copy'); t.textContent='Скопійовано!'; setTimeout(()=>t.textContent='Копіювати результати',1200);}catch{alert('Скопіюйте вручну:
+
+'+text)}
+    });
+
+    // Ініціалізація
+    document.addEventListener('DOMContentLoaded', ()=>{
+      $('#yy').textContent = new Date().getFullYear();
+      loadState();
+      // Реєстрація SW
+      if('serviceWorker' in navigator){
+        navigator.serviceWorker.register('./sw.js').catch(()=>{});
+      }
+    });
+  </script>
+
+  <!--
+    ===== ДОДАТКОВІ ФАЙЛИ ДЛЯ PWA (створіть у репозиторії) =====
+
+    1) manifest.webmanifest
+    {
+      "name": "Калькулятор джгутів",
+      "short_name": "Джгути",
+      "start_url": ".",
+      "display": "standalone",
+      "background_color": "#0b0d10",
+      "theme_color": "#0b0d10",
+      "icons": []
+    }
+
+    2) sw.js (простий кеш‑офлайн)
+    const CACHE = 'rope-calc-v1';
+    const ASSETS = ['.', './index.html', './manifest.webmanifest'];
+    self.addEventListener('install', e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())); });
+    self.addEventListener('activate', e=>{ e.waitUntil(self.clients.claim()); });
+    self.addEventListener('fetch', e=>{ e.respondWith(caches.match(e.request).then(r=> r || fetch(e.request))); });
+
+    Пояснення: GitHub Pages вимагає окремого файлу sw.js — просто додайте його та маніфест до кореня репозиторію поруч з index.html.
+  -->
+</body>
+</html>
